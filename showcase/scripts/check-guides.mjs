@@ -20,10 +20,12 @@ const checkShot = (where, shot) => {
     fail(where, `screenshot ${shot.src} must exist under public/media/`);
 };
 
-const tutorialSlugs = new Set(
-  [...readFileSync(join(root, "content/tutorials.ts"), "utf8").matchAll(/^\s*slug:\s*"([^"]+)"/gm)].map(
-    (m) => m[1],
-  ),
+const tutorialSource = readFileSync(join(root, "content/tutorials.ts"), "utf8");
+const tutorialSlugs = new Set([...tutorialSource.matchAll(/^\s*slug:\s*"([^"]+)"/gm)].map((m) => m[1]));
+// groupedTutorials() drops a protocol group with no tutorial, and the sidebar and the index are built
+// from it, so a guide in such a group would get a page that nothing links to.
+const tutorialProtocols = new Set(
+  [...tutorialSource.matchAll(/^\s*protocol:\s*"([^"]+)"/gm)].map((m) => m[1]),
 );
 
 if (!Array.isArray(guides) || guides.length === 0) fail("guides", "no guides defined");
@@ -34,6 +36,8 @@ for (const g of guides ?? []) {
   if (blank(g.slug) || !/^[a-z0-9-]+$/.test(g.slug)) fail(at, "slug must be lowercase kebab-case");
   if (slugs.has(g.slug)) fail(at, "duplicate guide slug");
   if (tutorialSlugs.has(g.slug)) fail(at, "slug collides with a tutorial (same /t/<slug> route)");
+  if (!tutorialProtocols.has(g.protocol))
+    fail(at, `protocol "${g.protocol}" has no tutorial, so the sidebar and index would never list this guide`);
   slugs.add(g.slug);
   for (const f of ["title", "tagline"]) if (blank(g[f])) fail(at, `${f} is empty`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(g.updated ?? "")) fail(at, "updated must be YYYY-MM-DD");

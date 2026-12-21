@@ -159,7 +159,10 @@ export interface GuideShot {
 
 export interface GuideStep {
   title: string;
-  /** one paragraph per entry; `backticks` render as inline code */
+  /**
+   * One paragraph per entry; `backticks` render as inline code and **double asterisks** as bold.
+   * The same inline marks work in GuideFix `symptom`, `cause` and `fix` and in Guide `before`.
+   */
   body: string[];
   code?: CodeSample;
   /** paragraphs shown after the code block */
