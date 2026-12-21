@@ -604,7 +604,8 @@ footer .bar { display: flex; justify-content: space-between; gap: 16px; flex-wra
 
 /* Guides (components/GuidePage) — screenshot-led pages that reuse the .block/.h2 layout. */
 .tier.guide { color: var(--accent-ink); background: var(--accent-wash); }
-.block code, .fix code { font-family: var(--mono); font-size: 0.9em; background: var(--bg-tint); border: 1px solid var(--border);
+/* scoped to the guide page: bare .block code would restyle <code> on every tutorial page (e.g. .dsc code) */
+.guide-page code { font-family: var(--mono); font-size: 0.9em; background: var(--bg-tint); border: 1px solid var(--border);
   border-radius: 5px; padding: 1px 5px; color: var(--ink); }
 .guide-code { margin-top: 14px; }
 .shot { margin: 18px 0 0; border: 1px solid var(--border-strong); border-radius: 12px; overflow: hidden; background: var(--bg-tint); }

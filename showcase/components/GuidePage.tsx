@@ -42,7 +42,7 @@ export default function GuidePage({ guide }: { guide: Guide }) {
         <span className="repo">last checked against the live app on {guide.updated}</span>
       </div>
 
-      <div className="content">
+      <div className="content guide-page">
         <section className="block" id="before">
           <div className="h2">Before you start</div>
           <ul className="learn">
