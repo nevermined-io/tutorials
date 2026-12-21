@@ -23,7 +23,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const t = getTutorial(slug) ?? getGuide(slug);
+  const t = getGuide(slug) ?? getTutorial(slug); // same order as the page below
   if (!t) return { title: "Not found · Nevermined Tutorials" };
   return { title: `${t.title} · Nevermined Tutorials`, description: t.tagline };
 }

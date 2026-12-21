@@ -77,22 +77,32 @@ function selfTest() {
     return checkGuides(copy);
   };
   const withShot = (g) => g.steps.find((s) => s.shot).shot;
+  const rowShot = (g) => g.troubleshooting.find((r) => r.shot).shot;
   const cases = [
     ["kebab-case slug", (g) => (g.slug = "Not Kebab"), /slug must be lowercase/],
     ["duplicate slug", (_g, all) => all.push(structuredClone(all[0])), /duplicate guide slug/],
     ["tutorial slug collision", (g) => (g.slug = [...tutorialSlugs][0]), /collides with a tutorial/],
     ["protocol without a tutorial", (g) => (g.protocol = "no-such-protocol"), /has no tutorial/],
+    ["no guides at all", (_g, all) => all.splice(0), /no guides defined/],
     ["empty title", (g) => (g.title = " "), /title is empty/],
+    ["empty tagline", (g) => (g.tagline = ""), /tagline is empty/],
     ["bad date", (g) => (g.updated = "21/12/2026"), /updated must be YYYY-MM-DD/],
     ["empty before", (g) => (g.before = []), /before needs non-empty items/],
     ["no steps", (g) => (g.steps = []), /no steps/],
+    ["empty step title", (g) => (g.steps[0].title = ""), /title is empty/],
     ["blank step body", (g) => (g.steps[0].body = [""]), /body needs non-empty paragraphs/],
+    ["blank afterCode paragraph", (g) => (g.steps.find((s) => s.afterCode).afterCode = [" "]), /afterCode needs non-empty/],
     ["missing alt text", (g) => (withShot(g).alt = ""), /needs alt text/],
     ["missing screenshot file", (g) => (withShot(g).src = "/media/nope.png"), /must exist under public\/media/],
     ["screenshot without src", (g) => delete withShot(g).src, /must exist under public\/media/],
     ["no troubleshooting", (g) => (g.troubleshooting = []), /no troubleshooting rows/],
+    ["empty symptom cell", (g) => (g.troubleshooting[0].symptom = ""), /symptom is empty/],
+    ["empty cause cell", (g) => (g.troubleshooting[0].cause = ""), /cause is empty/],
     ["empty fix cell", (g) => (g.troubleshooting[0].fix = ""), /fix is empty/],
+    ["troubleshooting shot without alt", (g) => (rowShot(g).alt = ""), /troubleshooting \d+: screenshot needs alt text/],
+    ["troubleshooting shot file missing", (g) => (rowShot(g).src = "/media/nope.png"), /troubleshooting \d+: screenshot .* must exist/],
     ["non-https link", (g) => (g.links = [{ label: "x", href: "http://example.com" }]), /https URL/],
+    ["link without a label", (g) => (g.links = [{ label: "", href: "https://example.com" }]), /https URL/],
   ];
   const slipped = cases.filter(([, edit, expected]) => !broken(edit).some((p) => expected.test(p)));
   if (slipped.length) {
