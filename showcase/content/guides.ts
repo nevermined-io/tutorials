@@ -46,7 +46,7 @@ content-type: application/json
 }`,
         },
         afterCode: [
-          "A 200, a 401, an HTML page or a timeout will not validate. If your service is an MCP server, do not use its `/mcp` URL: it reports the 402 inside an HTTP 200, so the monitor never sees a challenge. Use the paid HTTP route instead.",
+          "A 200, a 401, an HTML page or a timeout will not validate. If your service is an MCP server, do not use its `/mcp` URL: it normally reports the 402 inside an HTTP 200, so the monitor never sees a challenge. Use the paid HTTP route instead.",
         ],
       },
       {
@@ -89,7 +89,7 @@ content-type: application/json
         title: "Wait for validation",
         body: [
           "The listing shows **Validating your endpoint**. A monitor calls your URL, confirms it answers with a valid payment challenge on a network the Router can fund, and lists it on its own. There is no manual approval. In our tests a correct endpoint went live in about 30 seconds.",
-          "If it stays on Validating, read the reason on the card: it says what the monitor saw and what to change. The Troubleshooting table below covers each one.",
+          "The verdict appears on the card within seconds. Read the reason: it says what the monitor saw and what to change. Fixing your service does not start a new check by itself: remove the listing in Settings, then select **Re-submit for validation** in Overview. The Troubleshooting table below covers each one.",
         ],
         shot: {
           src: "/media/publish-a-service-to-the-catalog/validating.png",
@@ -146,17 +146,17 @@ content-type: application/json
       {
         symptom: "Validating: “Your service returned a server error (5xx) when the monitor called it.”",
         cause: "Your server failed on the monitor's request.",
-        fix: "Check your service logs for that request. The monitor tries again by itself.",
+        fix: "Check your service logs for that request. Once it is fixed, remove the listing in Settings, then select **Re-submit for validation** in Overview: nothing checks a Validating listing again on its own.",
       },
       {
         symptom: "Validating: “The monitor could not reach the endpoint.”",
         cause: "A timeout, a DNS failure, a refused connection or an invalid certificate.",
-        fix: "Make sure the URL is publicly reachable, answers within a few seconds, and (over HTTPS) has a valid certificate. The monitor tries again by itself.",
+        fix: "Make sure the URL is publicly reachable, answers within a few seconds, and (over HTTPS) has a valid certificate. Once it is fixed, remove the listing in Settings, then select **Re-submit for validation** in Overview: nothing checks a Validating listing again on its own.",
       },
       {
         symptom: "Validating: “The endpoint refused the check with a temporary HTTP error (429, 408 or 425).”",
         cause: "A rate limiter, a firewall or a slow response turned the monitor away.",
-        fix: "Allow the monitor's requests through your rate limiter or WAF, and make sure the service answers within a few seconds. A Validating listing is checked again by itself; one that already failed needs **Re-submit for validation**.",
+        fix: "Allow the monitor's requests through your rate limiter or WAF, and make sure the service answers within a few seconds. Once it is fixed, remove the listing in Settings, then select **Re-submit for validation** in Overview: nothing checks a Validating listing again on its own.",
       },
       {
         symptom:
