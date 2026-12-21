@@ -154,9 +154,9 @@ content-type: application/json
         fix: "Make sure the URL is publicly reachable, answers within a few seconds, and (over HTTPS) has a valid certificate. The monitor tries again by itself.",
       },
       {
-        symptom: "Validating: “The endpoint refused the check with a temporary HTTP error.”",
-        cause: "A rate limiter or firewall turned the monitor away.",
-        fix: "Allow the monitor's requests through. A Validating listing is checked again by itself; one that already failed needs **Re-submit for validation**.",
+        symptom: "Validating: “The endpoint refused the check with a temporary HTTP error (429, 408 or 425).”",
+        cause: "A rate limiter, a firewall or a slow response turned the monitor away.",
+        fix: "Allow the monitor's requests through your rate limiter or WAF, and make sure the service answers within a few seconds. A Validating listing is checked again by itself; one that already failed needs **Re-submit for validation**.",
       },
       {
         symptom:
