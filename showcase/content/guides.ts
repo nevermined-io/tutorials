@@ -89,7 +89,7 @@ content-type: application/json
         title: "Wait for validation",
         body: [
           "The listing shows **Validating your endpoint**. A monitor calls your URL, confirms it answers with a valid payment challenge on a network the Router can fund, and lists it on its own. There is no manual approval. In our tests a correct endpoint went live in about 30 seconds.",
-          "The verdict appears on the card within seconds. Read the reason: it says what the monitor saw and what to change. A failed verdict stands until you restart the check: remove the listing in Settings, then select **Re-submit for validation** in Overview. The Troubleshooting table below covers each one.",
+          "If the endpoint does not pass, the card changes within seconds to **Your endpoint did not pass our check**. Read the reason: it says what the monitor saw and what to change. A failed verdict stands until you restart the check: remove the listing in Settings, then select **Re-submit for validation** in Overview. The Troubleshooting table below covers each one.",
         ],
         shot: {
           src: "/media/publish-a-service-to-the-catalog/validating.png",
@@ -138,35 +138,47 @@ content-type: application/json
         fix: "Remove the existing listing in its agent's Settings tab, or publish from an organization with a larger tier.",
       },
       {
-        symptom: "Validating: “The endpoint answered, but with no valid x402 or MPP payment challenge that the Router can fund.”",
+        symptom: "Your endpoint did not pass our check: “The endpoint answered, but with no valid x402 or MPP payment challenge that the Router can fund.”",
         cause:
           "The URL answers, but not with a 402 challenge: typically an MCP `/mcp` URL, a free 200, a 401 or 400, or a valid challenge on a network or token the Router cannot fund.",
         fix: "Run the curl check on the exact URL. It must print 402 with an `accepts` entry (or, for a gateway origin, its OpenAPI or x402 document must list paths that do), `asset` included, on a network and in a token the Router can fund: USDC on Base for Live. Fixed your service at the same URL? Remove the listing in Settings, then select **Re-submit for validation** in Overview (re-submit is refused while a listing is Validating). Wrong URL? An organization changes the endpoint in Settings; an individual removes the listing and registers a new agent with the right one.",
+        shot: {
+          src: "/media/publish-a-service-to-the-catalog/fail-notpayable.png",
+          alt: "The agent Overview with a Catalog listing card headed Your endpoint did not pass our check, saying the endpoint answered with no valid x402 or MPP payment challenge, with the fix and the remove-and-re-submit instructions",
+        },
       },
       {
-        symptom: "Validating: “Your service returned a server error (5xx) when the monitor called it.”",
+        symptom: "Your endpoint did not pass our check: “Your service returned a server error (5xx) when the monitor called it.”",
         cause: "Your server failed on the monitor's request.",
         fix: "Check your service logs for that request. Once it is fixed, remove the listing in Settings, then select **Re-submit for validation** in Overview: the failed verdict stands until you do.",
+        shot: {
+          src: "/media/publish-a-service-to-the-catalog/fail-servererror.png",
+          alt: "The agent Overview with a Catalog listing card headed Your endpoint did not pass our check, saying the service returned a server error and to check the service logs",
+        },
       },
       {
-        symptom: "Validating: “The monitor could not reach the endpoint.”",
+        symptom: "Your endpoint did not pass our check: “The monitor could not reach the endpoint.”",
         cause: "A timeout, a DNS failure, a refused connection or an invalid certificate.",
         fix: "Make sure the URL is publicly reachable, answers within a few seconds, and (over HTTPS) has a valid certificate. Once it is fixed, remove the listing in Settings, then select **Re-submit for validation** in Overview: the failed verdict stands until you do.",
+        shot: {
+          src: "/media/publish-a-service-to-the-catalog/fail-unreachable.png",
+          alt: "The agent Overview with a Catalog listing card headed Your endpoint did not pass our check, saying the monitor could not reach the endpoint",
+        },
       },
       {
-        symptom: "Validating: “The endpoint refused the check with a temporary HTTP error (429, 408 or 425).”",
+        symptom: "Your endpoint did not pass our check: “The endpoint refused the check with a temporary HTTP error (429, 408 or 425).”",
         cause: "A rate limiter, a firewall or a slow response turned the monitor away.",
         fix: "Allow the monitor's requests through your rate limiter or WAF, and make sure the service answers within a few seconds. Once it is fixed, remove the listing in Settings, then select **Re-submit for validation** in Overview: the failed verdict stands until you do.",
       },
       {
         symptom:
-          "Validating: “The endpoint resolves to a private or internal address that the monitor cannot check.”",
+          "Your endpoint did not pass our check: “The endpoint resolves to a private or internal address that the monitor cannot check.”",
         cause: "The hostname points at a private network or localhost.",
         fix: "Serve the endpoint from a public hostname. Localhost and private networks are refused.",
       },
       {
         symptom: "“Couldn't validate — not listed”",
-        cause: "The monitor tried for 24 hours and never got a healthy response.",
+        cause: "The endpoint did not pass our checks, so the agent is not listed. A listing that never answers healthily within 24 hours ends up here too.",
         fix: "Fix what the card names, then select **Re-submit for validation**. If the URL itself was wrong, an organization changes the endpoint in Settings, and an individual removes the listing and registers a new agent with the right endpoint.",
       },
       {
