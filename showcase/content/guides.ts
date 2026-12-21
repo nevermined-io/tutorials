@@ -89,7 +89,7 @@ content-type: application/json
         title: "Wait for validation",
         body: [
           "The listing shows **Validating your endpoint**. A monitor calls your URL, confirms it answers with a valid payment challenge on a network the Router can fund, and lists it on its own. There is no manual approval. In our tests a correct endpoint went live in about 30 seconds.",
-          "The verdict appears on the card within seconds. Read the reason: it says what the monitor saw and what to change. Fixing your service does not start a new check by itself: remove the listing in Settings, then select **Re-submit for validation** in Overview. The Troubleshooting table below covers each one.",
+          "The verdict appears on the card within seconds. Read the reason: it says what the monitor saw and what to change. A failed verdict stands until you restart the check: remove the listing in Settings, then select **Re-submit for validation** in Overview. The Troubleshooting table below covers each one.",
         ],
         shot: {
           src: "/media/publish-a-service-to-the-catalog/validating.png",
@@ -146,17 +146,17 @@ content-type: application/json
       {
         symptom: "Validating: “Your service returned a server error (5xx) when the monitor called it.”",
         cause: "Your server failed on the monitor's request.",
-        fix: "Check your service logs for that request. Once it is fixed, remove the listing in Settings, then select **Re-submit for validation** in Overview: nothing checks a Validating listing again on its own.",
+        fix: "Check your service logs for that request. Once it is fixed, remove the listing in Settings, then select **Re-submit for validation** in Overview: the failed verdict stands until you do.",
       },
       {
         symptom: "Validating: “The monitor could not reach the endpoint.”",
         cause: "A timeout, a DNS failure, a refused connection or an invalid certificate.",
-        fix: "Make sure the URL is publicly reachable, answers within a few seconds, and (over HTTPS) has a valid certificate. Once it is fixed, remove the listing in Settings, then select **Re-submit for validation** in Overview: nothing checks a Validating listing again on its own.",
+        fix: "Make sure the URL is publicly reachable, answers within a few seconds, and (over HTTPS) has a valid certificate. Once it is fixed, remove the listing in Settings, then select **Re-submit for validation** in Overview: the failed verdict stands until you do.",
       },
       {
         symptom: "Validating: “The endpoint refused the check with a temporary HTTP error (429, 408 or 425).”",
         cause: "A rate limiter, a firewall or a slow response turned the monitor away.",
-        fix: "Allow the monitor's requests through your rate limiter or WAF, and make sure the service answers within a few seconds. Once it is fixed, remove the listing in Settings, then select **Re-submit for validation** in Overview: nothing checks a Validating listing again on its own.",
+        fix: "Allow the monitor's requests through your rate limiter or WAF, and make sure the service answers within a few seconds. Once it is fixed, remove the listing in Settings, then select **Re-submit for validation** in Overview: the failed verdict stands until you do.",
       },
       {
         symptom:
