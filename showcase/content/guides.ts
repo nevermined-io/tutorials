@@ -81,9 +81,9 @@ content-type: application/json
       {
         title: "Change or remove it later",
         body: [
-          "An individual can list one service. To change a personal listing's endpoint, remove the listing in the agent's Settings tab and publish again. The agent stays registered and the slot is free again.",
+          "An individual can list one service, and a personal listing's endpoint cannot be edited. If the URL was wrong, remove the listing in the agent's Settings tab, which frees your slot, then register a new agent with the right endpoint. A removed listing cannot be published again for the same agent.",
           "An organization can change the endpoint in place from Settings; that returns the listing to Validating.",
-          "The monitor keeps checking every listing after it goes live. If your service stops answering, it can be taken out of the Catalog until it recovers.",
+          "The monitor keeps checking every listing after it goes live. If your service stops answering it shows as degraded, and if it stays unhealthy for days it is unlisted; the card then offers **Re-submit for validation**.",
         ],
       },
     ],
@@ -106,10 +106,10 @@ content-type: application/json
         fix: "Remove the existing listing in its agent's Settings tab, or publish from an organization with a larger tier.",
       },
       {
-        symptom: "Validating: “The endpoint answered, but with no valid x402 or MPP payment challenge.”",
+        symptom: "Validating: “The endpoint answered, but with no valid x402 or MPP payment challenge that the Router can fund.”",
         cause:
-          "The URL answers, but not with a 402 challenge: typically an MCP `/mcp` URL, a free 200, a 401 or 400, or a network the Router cannot fund.",
-        fix: "Run the curl check on the exact URL. It must print 402 with an `accepts` entry on Base. Then use the right URL: an organization changes the endpoint in Settings, an individual removes the listing and publishes again.",
+          "The URL answers, but not with a 402 challenge: typically an MCP `/mcp` URL, a free 200, a 401 or 400, or a valid challenge on a network or token the Router cannot fund.",
+        fix: "Run the curl check on the exact URL. It must print 402 with an `accepts` entry, `asset` included, on a network and in a token the Router can fund: USDC on Base for Live. Fixed your service at the same URL? Remove the listing in Settings, then select **Re-submit for validation** in Overview (re-submit is refused while a listing is Validating). Wrong URL? An organization changes the endpoint in Settings; an individual removes the listing and registers a new agent with the right one.",
       },
       {
         symptom: "Validating: “Your service returned a server error (5xx) when the monitor called it.”",
@@ -130,17 +130,17 @@ content-type: application/json
         symptom:
           "Validating: “The endpoint resolves to a private or internal address that the monitor cannot check.”",
         cause: "The hostname points at a private network or localhost.",
-        fix: "Serve the endpoint from a public hostname.",
+        fix: "Serve the endpoint from a public hostname. Localhost and private networks are refused.",
       },
       {
         symptom: "“Couldn't validate — not listed”",
         cause: "The monitor tried for 24 hours and never got a healthy response.",
-        fix: "Fix what the card names, then select **Re-submit for validation**. If the URL itself was wrong, an organization changes the endpoint in Settings and an individual removes the listing and publishes again.",
+        fix: "Fix what the card names, then select **Re-submit for validation**. If the URL itself was wrong, an organization changes the endpoint in Settings, and an individual removes the listing and registers a new agent with the right endpoint.",
       },
       {
-        symptom: "A listed service disappears from the Catalog, or shows as degraded.",
+        symptom: "A listed service shows as degraded, or is no longer listed.",
         cause: "The monitor found the endpoint unhealthy.",
-        fix: "Fix your service. A degraded listing returns to Live by itself after the next healthy checks.",
+        fix: "Fix your service. A degraded listing stays visible and returns to Live on the next healthy check. One that stays unhealthy for days is unlisted: the card then offers **Re-submit for validation**.",
       },
       {
         symptom: "“Removed by Nevermined moderation”",
