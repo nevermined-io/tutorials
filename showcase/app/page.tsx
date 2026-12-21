@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { groupedTutorials, tutorials } from "@/content/tutorials";
+import { guides } from "@/content/guides";
 import { languageTags } from "@/lib/types";
 import { repoUrl } from "@/lib/repo";
 import HeroHandshake from "@/components/HeroHandshake";
@@ -67,14 +68,29 @@ export default function HomePage() {
       <div className="idx">
         {groups.map((g) => {
           const rows = g.items.filter((t) => !t.featured);
-          if (rows.length === 0) return null;
+          const groupGuides = guides.filter((x) => x.protocol === g.protocol);
+          if (rows.length + groupGuides.length === 0) return null;
           return (
             <section key={g.label}>
               <div className="idx-cat">
                 <h2>{g.label}</h2>
                 <span className="rule" />
-                <span className="n">{rows.length}</span>
+                <span className="n">{rows.length + groupGuides.length}</span>
               </div>
+              {groupGuides.map((x) => (
+                <div className="idx-row" key={x.slug}>
+                  <div className="idx-main">
+                    <Link href={`/t/${x.slug}`} className="idx-title">
+                      {x.title}
+                      <ArrowRight className="go" size={16} />
+                    </Link>
+                    <div className="idx-desc">{x.tagline}</div>
+                  </div>
+                  <div className="idx-meta">
+                    <span className="tier guide">guide</span>
+                  </div>
+                </div>
+              ))}
               {rows.map((t) => (
                 <div className="idx-row" key={t.slug}>
                   <div className="idx-main">

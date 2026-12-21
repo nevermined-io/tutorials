@@ -64,6 +64,13 @@ shaped by [`lib/types.ts`](./lib/types.ts). Each entry is sourced from that tuto
 Adding or editing a tutorial is a data change — no new components. Pages are generated statically
 from the array (`generateStaticParams`).
 
+Step-by-step **guides** (screenshots plus a troubleshooting table, no runnable demo) are a second
+content type: [`content/guides.ts`](./content/guides.ts), rendered by `components/GuidePage.tsx` on the
+same `/t/<slug>` route, with screenshots under `public/media/<slug>/`. They appear first in their
+protocol's sidebar group and index section, so that protocol needs at least one tutorial.
+`scripts/check-guides.mjs` runs before every build (`prebuild`) and fails on a missing screenshot,
+an empty cell, a slug that collides with a tutorial, or a guide whose protocol has no tutorial.
+
 Each tutorial declares a **tier**:
 
 - **`live`** — the `See it run` panel is **functional in the browser**: it does real fetch
@@ -119,8 +126,11 @@ showcase/
 │   ├── AppShell.tsx          # persistent left sidebar + mobile drawer + active state
 │   ├── LiveRunPanel.tsx      # the interactive "see it run" panel (real fetches → /api/agent)
 │   ├── DiscoverPanel.tsx     # functional catalog discovery panel (real fetches → /api/catalog)
+│   ├── GuidePage.tsx         # screenshot-led guide page (steps + troubleshooting)
 │   └── RecapPanel.tsx        # video + outputs + receipt (recap tier)
 ├── content/tutorials.ts      # ← all tutorial content + sidebar grouping live here
+├── content/guides.ts         # step-by-step guides (screenshots + troubleshooting)
+├── scripts/check-guides.mjs  # guide invariants, run by `prebuild`
 └── lib/
     ├── types.ts              # the normalized content model
     ├── demo-agent.mjs        # sandbox agent logic (x402 handshake) + `node` self-test

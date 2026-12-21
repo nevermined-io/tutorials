@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { tutorials, getTutorial } from "@/content/tutorials";
+import { guides, getGuide } from "@/content/guides";
 import { PROTOCOL_LABEL, languageTags } from "@/lib/types";
 import { repoUrl, repoFileUrl } from "@/lib/repo";
 import LiveRunPanel from "@/components/LiveRunPanel";
@@ -9,10 +10,11 @@ import RecapPanel from "@/components/RecapPanel";
 import DiscoverPanel from "@/components/DiscoverPanel";
 import FiatRunPanel from "@/components/FiatRunPanel";
 import CodeBlock from "@/components/CodeBlock";
+import GuidePage from "@/components/GuidePage";
 import { ArrowRight, ArrowLeft, GitHub, External } from "@/components/icons";
 
 export function generateStaticParams() {
-  return tutorials.map((t) => ({ slug: t.slug }));
+  return [...tutorials, ...guides].map((t) => ({ slug: t.slug }));
 }
 
 export async function generateMetadata({
@@ -21,13 +23,15 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const t = getTutorial(slug);
+  const t = getGuide(slug) ?? getTutorial(slug); // same order as the page below
   if (!t) return { title: "Not found · Nevermined Tutorials" };
   return { title: `${t.title} · Nevermined Tutorials`, description: t.tagline };
 }
 
 export default async function TutorialPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const guide = getGuide(slug);
+  if (guide) return <GuidePage guide={guide} />;
   const t = getTutorial(slug);
   if (!t) notFound();
 

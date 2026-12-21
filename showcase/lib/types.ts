@@ -150,6 +150,48 @@ export interface FiatRun {
   note: string;
 }
 
+/** A screenshot shown in a guide step or troubleshooting row; `src` lives under public/media/. */
+export interface GuideShot {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
+export interface GuideStep {
+  title: string;
+  /**
+   * One paragraph per entry; `backticks` render as inline code and **double asterisks** as bold.
+   * The same inline marks work in GuideFix `symptom`, `cause` and `fix` and in Guide `before`.
+   */
+  body: string[];
+  code?: CodeSample;
+  /** paragraphs shown after the code block */
+  afterCode?: string[];
+  shot?: GuideShot;
+}
+
+/** One row of a guide's troubleshooting table: what the provider sees → why → what to do. */
+export interface GuideFix {
+  symptom: string;
+  cause: string;
+  fix: string;
+  shot?: GuideShot;
+}
+
+/** A screenshot-led, step-by-step guide. Unlike a Tutorial it has no runnable demo or repo path. */
+export interface Guide {
+  slug: string;
+  title: string;
+  tagline: string;
+  protocol: Protocol;
+  /** YYYY-MM-DD the steps were last checked against the live app */
+  updated: string;
+  before: string[];
+  steps: GuideStep[];
+  troubleshooting: GuideFix[];
+  links: { label: string; href: string }[];
+}
+
 export interface Tutorial {
   slug: string;
   title: string;
