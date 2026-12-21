@@ -23,7 +23,7 @@ export const guides: Guide[] = [
         title: "Check your endpoint first",
         body: [
           "Almost every rejection can be seen in ten seconds, so look before you publish. Call your service's paid URL without paying anything:",
-          "You need `HTTP/2 402` and a JSON body with an `accepts` list, like this trimmed one:",
+          "You need `HTTP/2 402` and a payment challenge in one of these forms: a JSON body with an `accepts` list (x402 v1, like this trimmed one), a `payment-required` header with the challenge base64-encoded (x402 v2), or a `www-authenticate: Payment …` header (MPP).",
         ],
         code: {
           caption: "Add -X POST if the endpoint only serves POST",
@@ -41,12 +41,13 @@ content-type: application/json
     "maxAmountRequired": "10000",
     "resource": "https://your-service.example/api",
     "payTo": "0xYourWalletAddress",
-    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "extra": { "name": "USD Coin", "version": "2" }
   }]
 }`,
         },
         afterCode: [
-          "A 200, a 401, an HTML page or a timeout will not validate. If your service is an MCP server, do not use its `/mcp` URL: it normally reports the 402 inside an HTTP 200, so the monitor never sees a challenge. Use the paid HTTP route instead.",
+          "`extra.name` and `extra.version` are required for an `exact` entry and must match the token's signing domain exactly, as strings: `USD Coin` and `2` for USDC on Base. Leave them out and the challenge passes this check but is refused as not fundable. A 200, a 401, an HTML page or a timeout will not validate. If your service is an MCP server, do not use its `/mcp` URL: it normally reports the 402 inside an HTTP 200, so the monitor never sees a challenge. Use the paid HTTP route instead.",
         ],
       },
       {
@@ -89,7 +90,7 @@ content-type: application/json
         title: "Wait for validation",
         body: [
           "The listing shows **Validating your endpoint**. A monitor calls your URL, confirms it answers with a valid payment challenge on a network the Router can fund, and lists it on its own. There is no manual approval. In our tests a correct endpoint went live in about 30 seconds.",
-          "If the endpoint does not pass, the card changes within seconds to **Your endpoint did not pass our check**. Read the reason: it says what the monitor saw and what to change. A failed verdict stands until you restart the check: remove the listing in Settings, then select **Re-submit for validation** in Overview. The Troubleshooting table below covers each one.",
+          "If the endpoint does not pass, the card changes within seconds to **Your endpoint did not pass our check**. Read the reason: it says what the monitor saw and what to change. A failed verdict stands until you restart the check: remove the listing in Settings, then select **Re-submit for validation** in Overview. The Troubleshooting table below covers the common ones.",
         ],
         shot: {
           src: "/media/publish-a-service-to-the-catalog/validating.png",
@@ -109,7 +110,7 @@ content-type: application/json
       {
         title: "Change or remove it later",
         body: [
-          "An individual can list one service, and a personal listing's endpoint cannot be edited. If the URL was wrong, open the agent's **Settings** tab and select the red **Remove** button under **Catalog presence** (not **Unpublish**, which unpublishes the agent itself). That frees your slot; then register a new agent with the right endpoint. A removed listing cannot be published again for the same agent.",
+          "An individual can list one service, and a personal listing's endpoint cannot be edited. If the URL was wrong, open the agent's **Settings** tab and select the red **Remove** button under **Catalog presence** (not **Unpublish**, which unpublishes the agent itself). That frees your slot; then register a new agent with the right endpoint. Re-submitting a removed listing checks the same URL again, so it does not help with a wrong one. If the URL was right, bring the listing back with **Re-submit for validation** in Overview while your slot is free.",
           "An organization can change the endpoint in place from Settings; that returns the listing to Validating.",
           "The monitor keeps checking every listing after it goes live. If your service stops answering it shows as degraded, and if it stays unhealthy for days it is unlisted; the card then offers **Re-submit for validation**.",
         ],
@@ -140,12 +141,17 @@ content-type: application/json
       {
         symptom: "Your endpoint did not pass our check: “The endpoint answered, but with no valid x402 or MPP payment challenge that the Router can fund.”",
         cause:
-          "The URL answers, but not with a 402 challenge: typically an MCP `/mcp` URL, a free 200, a 401 or 400, or a valid challenge on a network or token the Router cannot fund.",
-        fix: "Run the curl check on the exact URL. It must print 402 with an `accepts` entry (or, for a gateway origin, its OpenAPI or x402 document must list paths that do), `asset` included, on a network and in a token the Router can fund: USDC on Base for Live. Fixed your service at the same URL? Remove the listing in Settings, then select **Re-submit for validation** in Overview (re-submit is refused while a listing is Validating). Wrong URL? An organization changes the endpoint in Settings; an individual removes the listing and registers a new agent with the right one.",
+          "The URL answers, but not with a challenge the Router can fund: typically an MCP `/mcp` URL, a free 200, a 401 or 400, a challenge on a network or token the Router cannot fund, or an `exact` entry whose `extra.name` or `extra.version` is missing or does not match the token's signing domain.",
+        fix: "Run the curl check on the exact URL. It must print 402 with a payment challenge in one of the forms from step 1 (or, for a gateway origin, its OpenAPI or x402 document must list paths that do), on a network and in a token the Router can fund: USDC on Base for Live. For x402, the entry needs `asset` and `extra.name` / `extra.version` matching the token's signing domain (`USD Coin` / `2` for USDC on Base). Fixed your service at the same URL? Remove the listing in Settings, then select **Re-submit for validation** in Overview (re-submit is refused while a listing is Validating). Wrong URL? An organization changes the endpoint in Settings; an individual removes the listing and registers a new agent with the right one.",
         shot: {
           src: "/media/publish-a-service-to-the-catalog/fail-notpayable.png",
           alt: "The agent Overview with a Catalog listing card headed Your endpoint did not pass our check, saying the endpoint answered with no valid x402 or MPP payment challenge, with the fix and the remove-and-re-submit instructions",
         },
+      },
+      {
+        symptom: "Your endpoint did not pass our check: “No documented candidate returned a supported payment challenge.”",
+        cause: "You entered a gateway origin, but none of the paths listed in its OpenAPI or x402 document answered with a 402 the Router can fund.",
+        fix: "Run the curl check on each path your document lists and correct the ones that do not print a valid 402. Then remove the listing in Settings and select **Re-submit for validation** in Overview: the failed verdict stands until you do.",
       },
       {
         symptom: "Your endpoint did not pass our check: “Your service returned a server error (5xx) when the monitor called it.”",
