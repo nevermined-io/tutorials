@@ -1,0 +1,171 @@
+// Screenshot-led guides: one normalized shape (lib/types.ts → Guide), rendered by
+// components/GuidePage.tsx at /t/<slug> and listed under their protocol on the home page.
+// Keep to `import type` and no path aliases at runtime: scripts/check-guides.mjs loads this
+// file with plain Node before every build.
+import type { Guide } from "@/lib/types";
+
+export const guides: Guide[] = [
+  {
+    slug: "publish-a-service-to-the-catalog",
+    title: "Publish your AI service to the Catalog",
+    tagline:
+      "List a pay-per-call service in the Nevermined Catalog yourself: check your endpoint, publish it from the app, and fix anything validation flags. Your first service needs no paid plan.",
+    protocol: "catalog",
+    updated: "2026-12-21",
+    before: [
+      "A service with a public URL that answers HTTP 402 with an x402 (or MPP) payment challenge. Any x402 server works, including one built with a Nevermined SDK.",
+      "The wallet address that should receive the money, set as `payTo` in that challenge, on a network the Router can fund (Base for Live).",
+      "An email address to sign in to the Nevermined app. An individual can list one service with no plan and no company; for more, use an organization tier.",
+      "About ten minutes. The Catalog is the Live environment: sandbox listings are only visible in Sandbox.",
+    ],
+    steps: [
+      {
+        title: "Check your endpoint first",
+        body: [
+          "Almost every rejection can be seen in ten seconds, so look before you publish. Call your service's paid URL without paying anything:",
+          "You need `HTTP/2 402` and a JSON body with an `accepts` list, like this trimmed one:",
+        ],
+        code: {
+          caption: "Add -X POST if the endpoint only serves POST",
+          lang: "bash",
+          code: `curl -i https://your-service.example/api
+
+HTTP/2 402
+content-type: application/json
+
+{
+  "x402Version": 1,
+  "accepts": [{
+    "scheme": "exact",
+    "network": "base",
+    "maxAmountRequired": "10000",
+    "resource": "https://your-service.example/api",
+    "payTo": "0xYourWalletAddress",
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+  }]
+}`,
+        },
+        afterCode: [
+          "A 200, a 401, an HTML page or a timeout will not validate. If your service is an MCP server, do not use its `/mcp` URL: it reports the 402 inside an HTTP 200, so the monitor never sees a challenge. Use the paid HTTP route instead.",
+        ],
+      },
+      {
+        title: "Sign in on Live",
+        body: [
+          "Open nevermined.app and continue with your email. You receive a six-digit code: enter it to sign in. There is no password, and no plan is needed for your first service.",
+          "Make sure the environment is **Live**. That is the public Catalog.",
+        ],
+      },
+      {
+        title: "Register the agent and turn on the listing",
+        body: [
+          "Open Agents, then Register Agent. Fill in the name and description buyers will see.",
+          "In the Catalog listing section, turn on **Also list in the Catalog** and paste your **Service endpoint**: the exact URL you just checked with curl.",
+          "Review the summary under **Check before you publish**: the owner (your Personal account for a first service), the environment (Live) and what buyers will see. The owner cannot change after publishing.",
+          "Select **Publish to the Catalog**.",
+        ],
+      },
+      {
+        title: "Wait for validation",
+        body: [
+          "The listing shows **Validating your endpoint**. A monitor calls your URL, confirms it answers with a valid payment challenge on a network the Router can fund, and lists it on its own. There is no manual approval. In our tests a correct endpoint went live in about 30 seconds.",
+          "If it stays on Validating, read the reason on the card: it says what the monitor saw and what to change. The Troubleshooting table below covers each one.",
+        ],
+      },
+      {
+        title: "See it in the Catalog",
+        body: [
+          "When the status reads **Operational** and **Listed**, select **View in the catalog**. Buyers' agents can now discover your service and pay your quoted price on the wire. The money goes to the `payTo` wallet in your challenge; Nevermined adds a routing fee on top, charged to the buyer.",
+        ],
+      },
+      {
+        title: "Change or remove it later",
+        body: [
+          "An individual can list one service. To change a personal listing's endpoint, remove the listing in the agent's Settings tab and publish again. The agent stays registered and the slot is free again.",
+          "An organization can change the endpoint in place from Settings; that returns the listing to Validating.",
+          "The monitor keeps checking every listing after it goes live. If your service stops answering, it can be taken out of the Catalog until it recovers.",
+        ],
+      },
+    ],
+    troubleshooting: [
+      {
+        symptom: "Under the field: “Enter a valid HTTPS service endpoint.”",
+        cause: "The URL is not a public `https://` address: it is `http://`, `localhost`, or not a URL.",
+        fix: "Use your service's public HTTPS address, exactly as in your curl check. Nothing was created yet.",
+      },
+      {
+        symptom:
+          "“Agent registered. The Catalog listing couldn't be published.” with “The service endpoint must be a public http(s) URL…”",
+        cause:
+          "The address is private, loopback or link-local. The agent itself was created and is kept, so nothing is lost.",
+        fix: "Serve the endpoint from a public hostname, then select **Retry listing**.",
+      },
+      {
+        symptom: "“Listing limit reached (1 of 1).”",
+        cause: "An individual can list one service, and a listed or still-validating one uses the slot.",
+        fix: "Remove the existing listing in its agent's Settings tab, or publish from an organization with a larger tier.",
+      },
+      {
+        symptom: "Validating: “The endpoint answered, but with no valid x402 or MPP payment challenge.”",
+        cause:
+          "The URL answers, but not with a 402 challenge: typically an MCP `/mcp` URL, a free 200, a 401 or 400, or a network the Router cannot fund.",
+        fix: "Run the curl check on the exact URL. It must print 402 with an `accepts` entry on Base. Then use the right URL: an organization changes the endpoint in Settings, an individual removes the listing and publishes again.",
+      },
+      {
+        symptom: "Validating: “Your service returned a server error (5xx) when the monitor called it.”",
+        cause: "Your server failed on the monitor's request.",
+        fix: "Check your service logs for that request. The monitor tries again by itself.",
+      },
+      {
+        symptom: "Validating: “The monitor could not reach the endpoint.”",
+        cause: "A timeout, a DNS failure, a refused connection or an invalid certificate.",
+        fix: "Make sure the URL is publicly reachable, answers within a few seconds, and (over HTTPS) has a valid certificate. The monitor tries again by itself.",
+      },
+      {
+        symptom: "Validating: “The endpoint refused the check with a temporary HTTP error.”",
+        cause: "A rate limiter or firewall turned the monitor away.",
+        fix: "Allow the monitor's requests through, then wait for the next check or re-submit.",
+      },
+      {
+        symptom:
+          "Validating: “The endpoint resolves to a private or internal address that the monitor cannot check.”",
+        cause: "The hostname points at a private network or localhost.",
+        fix: "Serve the endpoint from a public hostname.",
+      },
+      {
+        symptom: "“Couldn't validate — not listed”",
+        cause: "The monitor tried for 24 hours and never got a healthy response.",
+        fix: "Fix what the card names, then select **Re-submit for validation**. If the URL itself was wrong, an organization changes the endpoint in Settings and an individual removes the listing and publishes again.",
+      },
+      {
+        symptom: "A listed service disappears from the Catalog, or shows as degraded.",
+        cause: "The monitor found the endpoint unhealthy.",
+        fix: "Fix your service. A degraded listing returns to Live by itself after the next healthy checks.",
+      },
+      {
+        symptom: "“Removed by Nevermined moderation”",
+        cause: "A Nevermined moderator unlisted the service.",
+        fix: "Only moderation can restore it, and it cannot be re-submitted while the hold is in place. The card says how to reach support.",
+      },
+    ],
+    links: [
+      {
+        label: "Docs: Publish to the Catalog",
+        href: "https://nevermined.ai/docs/products/catalog/publish-ai-service",
+      },
+      {
+        label: "Docs: the Catalog health lifecycle",
+        href: "https://nevermined.ai/docs/products/catalog/ai-services",
+      },
+      {
+        label: "Docs: organization tiers and listing limits",
+        href: "https://nevermined.ai/docs/solutions/organizations/plans-and-billing",
+      },
+      { label: "Open the Nevermined app", href: "https://nevermined.app" },
+    ],
+  },
+];
+
+export function getGuide(slug: string): Guide | undefined {
+  return guides.find((g) => g.slug === slug);
+}

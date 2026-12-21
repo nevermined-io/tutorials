@@ -33,8 +33,8 @@ const LINKS = [
 export interface NavItem {
   slug: string;
   title: string;
-  language: Language;
-  tier: Tier;
+  language?: Language; // a guide has no code language
+  tier: Tier | "guide";
   featured?: boolean;
 }
 export interface NavGroup {
@@ -112,7 +112,7 @@ export default function AppShell({
                         <span className={`tdot ${it.tier}`} aria-hidden="true" />
                         <span className="label">{it.title}</span>
                         {it.featured ? <Spark className="spark" size={12} /> : null}
-                        <span className="lang">{languageTags(it.language).join(" · ")}</span>
+                        <span className="lang">{it.language ? languageTags(it.language).join(" · ") : "guide"}</span>
                       </Link>
                     );
                   })}
